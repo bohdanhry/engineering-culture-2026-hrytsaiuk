@@ -16,6 +16,36 @@ def test_created_item_is_readable_back():
     assert client.get("/items").json() != []
     assert client.get(f"/items/{item_id}").json()["title"] == "Перший запис"
 
+def test_patch_status_keeps_title():
+    storage.clear()
+
+    created = client.post("/items", json={"title": "Семінар"})
+    item_id = created.json()["id"]
+
+    updated = client.patch(f"/items/{item_id}", json={"status": "in_progress"})
+    assert updated.status_code == 200
+    data = updated.json()
+    assert data["status"] == "in_progress"
+    assert data["title"] == "Семінар"
+
+def test_patch_title_keeps_status():
+    storage.clear()
+
+    created = client.post("/items", json={"title": "Стара назва", "status": "done"})
+    item_id = created.json()["id"]
+
+    updated = client.patch(f"/items/{item_id}", json={"title": "Нова назва"})
+    assert updated.status_code == 200
+    data = updated.json()
+    assert data["title"] == "Нова назва"
+    assert data["status"] == "done"
+
+def test_patch_nonexistent_item_returns_404():
+    storage.clear()
+
+    response = client.patch("/items/999", json={"status": "done"})
+    assert response.status_code == 404
+
 def test_deleted_item_is_removed_from_list():
     storage.clear()
 
