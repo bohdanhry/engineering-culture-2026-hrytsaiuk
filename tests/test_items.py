@@ -40,6 +40,16 @@ def test_patch_title_keeps_status():
     assert data["title"] == "Нова назва"
     assert data["status"] == "done"
 
+def test_patch_null_title_keeps_existing_title():
+    storage.clear()
+
+    created = client.post("/items", json={"title": "Стара назва"})
+    item_id = created.json()["id"]
+
+    updated = client.patch(f"/items/{item_id}", json={"title": None})
+    assert updated.status_code == 200
+    assert updated.json()["title"] == "Стара назва"
+
 def test_patch_nonexistent_item_returns_404():
     storage.clear()
 
