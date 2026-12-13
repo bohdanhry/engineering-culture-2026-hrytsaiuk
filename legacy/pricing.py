@@ -27,7 +27,7 @@ CUSTOMER_DISCOUNT_RATES = {
 }
 
 
-def calculate_order_total(items, customer_type, promo_code, region):
+def _calculate_items_subtotal(items):
     total = 0
     for item in items:
         if item["quantity"] > 0:
@@ -36,7 +36,10 @@ def calculate_order_total(items, customer_type, promo_code, region):
                 if item["quantity"] >= BULK_MIN_QUANTITY:
                     line = line - line * BULK_DISCOUNT_RATE
                 total = total + line
+    return total
 
+
+def _apply_customer_discount(total, customer_type):
     rates = CUSTOMER_DISCOUNT_RATES.get(customer_type)
     if rates is not None:
         medium_rate, large_rate = rates
@@ -44,13 +47,19 @@ def calculate_order_total(items, customer_type, promo_code, region):
             total = total - total * large_rate
         elif total > MEDIUM_ORDER_THRESHOLD:
             total = total - total * medium_rate
+    return total
 
+
+def _apply_promo_code(total, promo_code):
     if promo_code == "WELCOME":
         total = total - total * WELCOME_PROMO_RATE
     if promo_code == "SPRING":
         if total > SPRING_PROMO_THRESHOLD:
             total = total - SPRING_PROMO_DISCOUNT
+    return total
 
+
+def _calculate_delivery_cost(total, region):
     if region == "local":
         delivery = 0
     elif region == "national":
@@ -63,7 +72,14 @@ def calculate_order_total(items, customer_type, promo_code, region):
             delivery = INTERNATIONAL_STANDARD_DELIVERY_COST
         else:
             delivery = INTERNATIONAL_BASE_DELIVERY_COST
+    return delivery
 
+
+def calculate_order_total(items, customer_type, promo_code, region):
+    total = _calculate_items_subtotal(items)
+    total = _apply_customer_discount(total, customer_type)
+    total = _apply_promo_code(total, promo_code)
+    delivery = _calculate_delivery_cost(total, region)
     total = total + delivery
     if total < 0:
         total = 0
