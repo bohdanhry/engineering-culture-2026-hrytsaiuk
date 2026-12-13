@@ -30,49 +30,45 @@ CUSTOMER_DISCOUNT_RATES = {
 def _calculate_items_subtotal(items):
     total = 0
     for item in items:
-        if item["quantity"] > 0:
-            if item["price"] > 0:
-                line = item["price"] * item["quantity"]
-                if item["quantity"] >= BULK_MIN_QUANTITY:
-                    line = line - line * BULK_DISCOUNT_RATE
-                total = total + line
+        if item["quantity"] <= 0 or item["price"] <= 0:
+            continue
+        line = item["price"] * item["quantity"]
+        if item["quantity"] >= BULK_MIN_QUANTITY:
+            line = line - line * BULK_DISCOUNT_RATE
+        total = total + line
     return total
 
 
 def _apply_customer_discount(total, customer_type):
     rates = CUSTOMER_DISCOUNT_RATES.get(customer_type)
-    if rates is not None:
-        medium_rate, large_rate = rates
-        if total > LARGE_ORDER_THRESHOLD:
-            total = total - total * large_rate
-        elif total > MEDIUM_ORDER_THRESHOLD:
-            total = total - total * medium_rate
+    if rates is None:
+        return total
+    medium_rate, large_rate = rates
+    if total > LARGE_ORDER_THRESHOLD:
+        return total - total * large_rate
+    if total > MEDIUM_ORDER_THRESHOLD:
+        return total - total * medium_rate
     return total
 
 
 def _apply_promo_code(total, promo_code):
     if promo_code == "WELCOME":
         total = total - total * WELCOME_PROMO_RATE
-    if promo_code == "SPRING":
-        if total > SPRING_PROMO_THRESHOLD:
-            total = total - SPRING_PROMO_DISCOUNT
+    if promo_code == "SPRING" and total > SPRING_PROMO_THRESHOLD:
+        total = total - SPRING_PROMO_DISCOUNT
     return total
 
 
 def _calculate_delivery_cost(total, region):
     if region == "local":
-        delivery = 0
-    elif region == "national":
+        return 0
+    if region == "national":
         if total > FREE_DELIVERY_THRESHOLD:
-            delivery = 0
-        else:
-            delivery = NATIONAL_DELIVERY_COST
-    else:
-        if total > FREE_DELIVERY_THRESHOLD:
-            delivery = INTERNATIONAL_STANDARD_DELIVERY_COST
-        else:
-            delivery = INTERNATIONAL_BASE_DELIVERY_COST
-    return delivery
+            return 0
+        return NATIONAL_DELIVERY_COST
+    if total > FREE_DELIVERY_THRESHOLD:
+        return INTERNATIONAL_STANDARD_DELIVERY_COST
+    return INTERNATIONAL_BASE_DELIVERY_COST
 
 
 def calculate_order_total(items, customer_type, promo_code, region):
