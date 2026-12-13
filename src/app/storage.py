@@ -38,9 +38,7 @@ class ItemStorage:
         if item is None:
             return None
         safe_updates = {
-            k: v
-            for k, v in updates.items()
-            if k not in {"id", "created_at"} and v is not None
+            k: v for k, v in updates.items() if k not in {"id", "created_at"} and v is not None
         }
         updated_item = item.model_copy(update=safe_updates)
         self._items[item_id] = updated_item
