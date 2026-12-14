@@ -1,3 +1,4 @@
+[![CI](https://github.com/bohdanhry/engineering-culture-2026-hrytsaiuk/actions/workflows/ci.yml/badge.svg)](https://github.com/bohdanhry/engineering-culture-2026-hrytsaiuk/actions/workflows/ci.yml)
 # Бронювання аудиторій
 
 ## Призначення
