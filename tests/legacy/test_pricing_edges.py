@@ -149,3 +149,18 @@ def test_unknown_customer_type_applies_no_discount():
 def test_none_promo_code_applies_no_promo():
     # 400, promo_code=None -> без промокоду, local = 0 -> 400.0
     assert calculate_order_total([_item(400, 1)], "regular", None, "local") == 400.0
+
+
+def test_staff_medium_tier_600_applies_15_percent_discount():
+    # 600 (> 500, <= 1000) -> staff -15% = 600 - 90 = 510.0, local = 0, promo = None
+    assert calculate_order_total([_item(600, 1)], "staff", None, "local") == 510.0
+
+
+def test_staff_large_tier_2000_applies_20_percent_discount():
+    # 2000 (> 1000) -> staff -20% = 2000 - 400 = 1600.0, local = 0, promo = None
+    assert calculate_order_total([_item(2000, 1)], "staff", None, "local") == 1600.0
+
+
+def test_regular_large_tier_2000_applies_10_percent_discount():
+    # 2000 (> 1000) -> regular -10% = 2000 - 200 = 1800.0, local = 0, promo = None
+    assert calculate_order_total([_item(2000, 1)], "regular", None, "local") == 1800.0
