@@ -52,6 +52,12 @@ curl -X PATCH http://127.0.0.1:8000/items/1 \
 
 Значення `status`: `new` це запит, `in_progress` це підтверджено, `done` це відбулось. Бронювання лежать у пам'яті, тому після перезапуску сервісу список порожній.
 
+## Запуск з релізу
+
+```bash
+docker run --rm -p 8000:8000 ghcr.io/bohdanhry/engineering-culture-2026-hrytsaiuk:v0.1.0
+```
+
 ## Конфігурація
 
 Скопіюйте `.env.example` у `.env` командою `cp .env.example .env` і впишіть значення під себе. Порожнє значення означає, що береться запасне з `src/app/config.py`. Файл `.env` у git не потрапляє, а секретів у `.env.example` немає.
