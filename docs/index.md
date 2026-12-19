@@ -6,3 +6,4 @@
 - [Відкат](rollback.md), як повернутись на попередній реліз
 - [ADR 0003](adr/0003-key-rotation-without-history-rewrite.md), чому ключ ротували, а історію не переписували
 - [Безпека](security.md), модель загроз і політика
+- [Постмортем 2026-12-19](postmortems/2026-12-19-items-500-archive-window.md), розбір аварії з 500 на /items
