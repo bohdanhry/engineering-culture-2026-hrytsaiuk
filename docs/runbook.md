@@ -49,3 +49,24 @@ docker logs <ідентифікатор контейнера> 2>&1 | grep '"leve
 docker run --rm -p 8000:8000 ghcr.io/bohdanhry/engineering-culture-2026-hrytsaiuk:v0.1.0
 curl http://127.0.0.1:8000/health
 ```
+
+## Сервіс віддає 500
+
+Побачити, що помилки є, і скільки:
+
+```bash
+curl -s http://127.0.0.1:8000/metrics
+```
+
+Поле `errors_total` більше нуля означає відповіді 5xx. Знайти першу помилку, її шлях і клас винятку в полі `error`:
+
+```bash
+grep -m1 '"status": 500' service.log
+```
+
+У контейнері той самий пошук іде через `docker logs <ідентифікатор контейнера> 2>&1 | grep -m1 '"status": 500'`. Зупинити шкоду першим кроком: відкотити останню зміну окремим pull request.
+
+```bash
+git log --oneline -5 main
+git revert --no-edit <хеш коміту>
+```
