@@ -9,15 +9,23 @@
 from datetime import UTC, datetime
 from typing import Any
 
+from app.config import settings
 from app.models import Item, ItemCreate
 
 
+class ItemLimitReached(Exception):
+    """Підіймається, коли досягнуто ліміт записів у сховищі."""
+
+
 class ItemStorage:
-    def __init__(self) -> None:
+    def __init__(self, max_items: int) -> None:
         self._items: dict[int, Item] = {}
         self._next_id = 1
+        self.max_items = max_items
 
     def add(self, payload: ItemCreate) -> Item:
+        if len(self._items) >= self.max_items:
+            raise ItemLimitReached(f"Досягнуто ліміт записів: {self.max_items}")
         item = Item(
             id=self._next_id,
             created_at=datetime.now(UTC),
@@ -52,4 +60,4 @@ class ItemStorage:
         self._next_id = 1
 
 
-storage = ItemStorage()
+storage = ItemStorage(settings.max_items)

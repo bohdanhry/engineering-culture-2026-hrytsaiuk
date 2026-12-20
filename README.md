@@ -98,6 +98,7 @@ docker run --rm -p 8000:8000 -e APP_ENV=production ghcr.io/bohdanhry/engineering
 | `APP_PORT` | порт сервісу, змініть, якщо 8000 зайнятий | 8000 |
 | `APP_LOG_LEVEL` | рівень власних повідомлень `uvicorn`, регістр не важливий: `critical`, `error`, `warning`, `info`, `debug`, `trace`. JSON-логи застосунку від нього не залежать | info |
 | `APP_RELOAD` | `1` перезапускає сервіс після змін у коді | 0 |
+| `MAX_ITEMS` | максимальна кількість записів у сховищі; при досягненні POST /items повертає 409 | 1000 |
 | `INTERNAL_API_KEY` | ключ для `/summary`, сервіс порівнює з ним заголовок `X-Internal-Key` | немає, без неї `/summary` віддає 503 |
 
 ## Тести
