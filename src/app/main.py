@@ -10,6 +10,7 @@ from app import __version__, metrics
 from app.config import settings
 from app.logging_config import configure_logging
 from app.models import Item, ItemCreate, ItemStatus, ItemUpdate
+from app.reports import router as reports_router
 from app.storage import storage
 from app.summary import router as summary_router
 
@@ -20,6 +21,7 @@ logger.info(
     "service.start",
     extra={"fields": {"app_name": settings.app_name, "app_env": settings.app_env}},
 )
+app.include_router(reports_router)
 app.include_router(summary_router)
 
 
