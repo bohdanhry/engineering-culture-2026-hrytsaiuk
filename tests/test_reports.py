@@ -17,7 +17,13 @@ def test_summary_counts_statuses():
 
 def test_export_contains_every_item():
     storage.clear()
+    titles = ["Перший запис", "Другий запис"]
+    for title in titles:
+        response = client.post("/items", json={"title": title})
+        assert response.status_code == 201
+
     output = build_csv(storage.list_all())
 
-    for item in storage.list_all():
-        assert item.title in output
+    assert output.startswith("id,title,status,created_at")
+    for title in titles:
+        assert title in output
