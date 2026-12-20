@@ -15,6 +15,7 @@ router = APIRouter(prefix="/reports")
 
 FIELDS = ("id", "title", "status", "created_at")
 EXPORT_DIR = "exports"
+EXPORT_FILENAME = "items.csv"
 
 
 def _as_row(item: Item) -> list[str]:
@@ -58,10 +59,11 @@ def summary() -> dict[str, int]:
 
 
 @router.get("/export.csv")
-def export_csv(filename: str = "items.csv") -> Response:
+def export_csv() -> Response:
     """Віддає CSV і лишає копію у теці експорту."""
     content = ReportFormatterFactory.create("csv").render(storage.list_all())
     os.makedirs(EXPORT_DIR, exist_ok=True)
-    with open(os.path.join(EXPORT_DIR, filename), "w", encoding="utf-8", newline="") as handle:
+    export_path = os.path.join(EXPORT_DIR, EXPORT_FILENAME)
+    with open(export_path, "w", encoding="utf-8", newline="") as handle:
         handle.write(content)
     return Response(content=content, media_type="text/csv")
